@@ -23,8 +23,21 @@ from schemas import QAReport, Timeline, TranscriptResult
 
 logger = logging.getLogger("tiktok_auto_editor")
 
+DEFAULT_DAYS_DIR = Path("days")
 VOICEOVER_EXTENSIONS = {".m4a", ".mp3"}
 PREFERRED_VOICEOVER_KEYWORDS = ("voice", "voiceover", "audio", "narration", "locucion", "off")
+
+
+def resolve_day_dir(day_dir: Union[Path, str]) -> Path:
+    """Resolve a day directory path, checking ``days/<day_dir>`` if a shorthand name is passed."""
+    candidate = Path(day_dir)
+    if candidate.exists():
+        return candidate.resolve()
+    if not candidate.is_absolute() and len(candidate.parts) == 1:
+        nested = DEFAULT_DAYS_DIR / candidate
+        if nested.exists():
+            return nested.resolve()
+    return candidate.resolve()
 
 
 def configure_logging(verbose: bool = False) -> None:
@@ -145,7 +158,7 @@ def run_pipeline(
     if max_retries < 0:
         raise ValueError(f"max_retries must be >= 0, got {max_retries}")
 
-    day_path = Path(day_dir).resolve()
+    day_path = resolve_day_dir(day_dir)
     voiceover_path = discover_voiceover(day_path)
     logger.info("Starting pipeline for %s (voiceover: %s)", day_path, voiceover_path.name)
 
@@ -364,7 +377,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "day_dir",
         type=Path,
-        help="Path to the daily media folder containing raw clips and a voiceover (.m4a/.mp3).",
+        help="Path to the daily media folder (e.g. days/day-01, or shorthand day-01 inside days/).",
     )
     parser.add_argument(
         "--model",

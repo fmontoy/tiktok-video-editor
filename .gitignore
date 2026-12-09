@@ -4,6 +4,7 @@
 !.env.example
 
 # Personal media & generated pipeline outputs
+days/
 dias/
 music/
 *.mp4
