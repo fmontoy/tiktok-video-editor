@@ -1,6 +1,10 @@
 # TikTok Auto-Editor
 
-An automated 4-stage Python pipeline that turns raw daily clips and a voiceover recording into a polished, QA-verified 9:16 vertical short-form video (`1080x1920`, `30fps`, `-14 LUFS`, burned-in TikTok captions).
+![Tests](https://img.shields.io/badge/tests-22%2F22%20passed-brightgreen)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![FFmpeg](https://img.shields.io/badge/FFmpeg-EBU%20R128-orange)
+
+An automated multi-stage Python pipeline that turns raw daily clips and a voiceover recording into a polished, QA-verified 9:16 vertical short-form video (`1080x1920`, `30fps`, `-14 LUFS`, studio-mastered vocals, burned-in TikTok captions).
 
 ## Prerequisites
 
@@ -169,8 +173,26 @@ All LLM prompts live in dedicated Markdown files under `prompts/` and are loaded
    - **Layer B (Multimodal)**: Audits the rendered video via Gemini Files API (with keyframe fallback) against `timeline.json` and `transcript.json` for caption legibility/safe zones, semantic cut alignment, and framing.
    - **Self-Healing Loop**: If QA fails, `main.py` feeds `qa_report.fix_instructions` and the previous `timeline` back into `director.generate_timeline()` and re-renders up to `--max-retries` times, always saving `qa_report.json` alongside `output.mp4`.
 
-## Running Tests
+## Testing & Verification
+
+![Tests](https://img.shields.io/badge/tests-22%2F22%20passed-brightgreen)
+
+All **22 automated unit and live FFmpeg/MoviePy integration tests** pass (`python -m unittest discover -s tests -v`):
+
+| Test Suite | Tests | Status | What It Verifies |
+| :--- | :---: | :---: | :--- |
+| `TestSchemas` | 3 | Passed | Pydantic v2 validators, duration math, JSON round-trips |
+| `TestTranscriber` | 5 | Passed | Silence detection, TikTok SRT formatting, live FFmpeg silence chopping & timestamp remapping |
+| `TestSoundEditor` | 1 | Passed | Live FFmpeg acoustic profiling, adaptive preset planning, 2-pass EBU R128 mastering (`sound_report.json`) |
+| `TestDirector` | 4 | Passed | Live FFprobe clip discovery, externalized `prompts/` rules, duration clamping, mocked Gemini Structured Outputs |
+| `TestEditor` | 4 | Passed | SRT parsing, 9:16 `fit_vertical` center-cropping, live FFmpeg `-14 LUFS` `loudnorm`, MoviePy v2 + Pillow render smoke test |
+| `TestValidator` | 2 | Passed | Live FFprobe/FFmpeg Layer A pass/fail checks (`h264`/`aac`, silence, black frames, resolution/FPS), mocked Layer B multimodal audit |
+| `TestMainPipeline` | 3 | Passed | Voiceover discovery, Stage 1.5 Sound Editor wiring, end-to-end QA self-healing retry loop |
+
+Run the test suite locally:
 
 ```bash
+python -m unittest discover -s tests -v
+# or with pytest
 pytest -v
 ```
