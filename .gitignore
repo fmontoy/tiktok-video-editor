@@ -1,0 +1,28 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# Personal media & generated pipeline outputs
+dias/
+music/
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.m4a
+*.mp3
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# macOS / OS metadata
+.DS_Store
+._*
